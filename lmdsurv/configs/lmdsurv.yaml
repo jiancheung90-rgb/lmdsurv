@@ -1,0 +1,111 @@
+name: lmdsurv
+model: lmdsurv
+description: Seven anatomical regions per visit, modality-specific 3-D residual encoders
+  with gated PET/CT fusion, response-factorised temporal block, anatomical attention,
+  a linear biomarker/clinical path added to the discrete-time hazard and Cox heads,
+  auxiliary delayed-entry Cox, biomarker-regression and pretreatment-cohort survival
+  objectives. Settings selected on inner validation folds.
+seed: 0
+model_config:
+  aux_dim: 9
+  q_dim: 8
+  n_intervals: 12
+  n_clinical: 14
+  regions:
+  - lesion
+  - tumour_burden
+  - lung_ipsi
+  - lung_contra
+  - heart
+  - mediastinum
+  - thorax
+  encoder_widths:
+  - 16
+  - 32
+  - 64
+  - 128
+  encoder_depths:
+  - 1
+  - 1
+  - 2
+  - 1
+  encoder_dropout: 0.1
+  gradient_checkpointing: false
+  embed_dim: 64
+  lesion_attention_dim: 32
+  attention_dim: 64
+  patient_dim: 128
+  n_rbf: 4
+  aux_hidden: 64
+  dropout: 0.3
+  gate_mode: learned
+  temporal_components:
+  - baseline
+  - residual
+  - change
+  - velocity
+  - interaction
+  - time
+  use_missing_flags: true
+  region_pooling: attention
+  lesion_pooling: attention
+  use_biomarkers: true
+  use_region_embedding: true
+  use_clinical: true
+  visits: both
+  biomarker_skip: true
+  biomarker_skip_clinical: true
+  biomarker_skip_dropout: 0.1
+  baseline_aux_head: true
+loss:
+  lambda_dt: 1.0
+  lambda_cox: 0.25
+  lambda_aux: 0.5
+  ipcw: false
+  lambda_baseline_aux: 0.3
+data:
+  organ_size: 64
+  lesion_size: 48
+  max_lesions: 8
+  cache: true
+  num_workers: 0
+  inner_val_fold: 0
+  baseline_aux: true
+train:
+  epochs: 150
+  min_epochs: 10
+  patience: 25
+  monitor: val_composite_auc
+  batch_size: 8
+  eval_batch_size: 16
+  lr: 0.0003
+  weight_decay: 0.05
+  warmup_epochs: 5
+  min_lr_ratio: 0.02
+  grad_clip: 1.0
+  amp: bf16
+  init_baseline: true
+  augment:
+    enabled: true
+    p_spatial: 0.8
+    max_rotation_deg: 10.0
+    max_translation_vox: 4.0
+    flip_prob: 0.0
+    flip_axes: []
+    p_noise: 0.5
+    pet_noise_rel: 0.05
+    ct_noise_hu: 15.0
+    pet_jitter: 0.05
+  composite_weight: 0.2
+  min_best_epoch: 5
+  composite_auc_weight: 0.2
+eval:
+  grid_start_days: 30
+  grid_step_days: 30
+  grid_max_days: 2160
+  forced_days:
+  - 365.25
+  - 730.5
+  auc_horizon_days: 365.25
+  risk_source: auto
+  log_test_curves: false

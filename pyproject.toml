@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lmdsurv"
+version = "1.0.0"
+description = "LMD-Surv for post-treatment residual survival modelling with longitudinal FDG PET/CT in locally advanced NSCLC"
+readme = "README.md"
+requires-python = ">=3.11"
+keywords = ["PET", "CT", "survival-analysis", "NSCLC", "longitudinal-imaging"]
+dependencies = [
+    "torch>=2.6",
+    "numpy>=1.26",
+    "pandas>=2.2,<3",
+    "scipy>=1.13",
+    "joblib>=1.3",
+    "pyarrow>=15",
+    "PyYAML>=6",
+    "nibabel>=5.2",
+    "SimpleITK>=2.3",
+    "pydicom>=3",
+    "scikit-image>=0.23",
+    "matplotlib>=3.8",
+    "openpyxl>=3.1",
+]
+
+[project.optional-dependencies]
+segmentation = ["TotalSegmentator>=2.18,<3"]
+test = [
+    "pytest>=8",
+    "scikit-learn>=1.4",
+    "scikit-survival>=0.23",
+    "lifelines>=0.30",
+]
+
+[project.scripts]
+lmdsurv = "lmdsurv.__main__:main"
+lmdsurv-ingest = "lmdsurv.ingest:main"
+lmdsurv-train = "lmdsurv.train.run_experiment:main"
+lmdsurv-ensemble = "lmdsurv.ensemble:main"
+
+[tool.setuptools.packages.find]
+include = ["lmdsurv*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+lmdsurv = ["configs/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
